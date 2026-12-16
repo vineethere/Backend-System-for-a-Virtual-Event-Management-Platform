@@ -1,18 +1,19 @@
-require('dotenv').config();
-const express = require('express')
+const express = require('express');
+const authRoutes = require('./Routes/authRoutes');
+const eventRoutes = require('./Routes/eventRoutes');
+const { notFound, errorHandler } = require('./Middleware/errorHandler');
+
+// The app is built here and started in server.js, so tests can import it
+// without opening a port.
 const app = express();
+
 app.use(express.json());
-const authRoutes = require('./Routes/authenticationRoutes');
-const eventRouter = require('./Routes/eventParticipantRoutes');
 
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/events', eventRoutes);
 
+app.use(notFound);
+app.use(errorHandler);
 
-app.use('/api/v1/authentication/user/',authRoutes);
-app.use('/api/v1/',eventRouter);
-
-
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT,()=>{
-    console.log( `Server is running on Server ${PORT}`);
-})
+module.exports = app;
